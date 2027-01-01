@@ -153,3 +153,10 @@ test('quoted values may carry a trailing comment; empty values stay empty', () =
   assert.deepEqual(entries.map((e) => [e.key, e.value]), [['NAME', 'abc'], ['EMPTY', ''], ['PORT', '3000']]);
   assert.equal(issues.length, 0);
 });
+
+test('gitignore check accepts root-anchored env patterns', () => {
+  assert.equal(gitignoreCoversEnv('/.env\n!.env.example\n').covered, true);
+  assert.equal(gitignoreCoversEnv('**/.env*\n!.env.example\n').covered, true);
+  assert.equal(gitignoreCoversEnv('.env.local\n').covered, false);
+  assert.equal(gitignoreCoversEnv('/.env\n!/.env\n').covered, false);
+});

@@ -325,8 +325,9 @@ function formatEnv(envText) {
 function gitignoreCoversEnv(gitignoreText) {
   if (gitignoreText == null) return { covered: false, reason: 'No .gitignore found; a committed .env leaks every secret in it.' };
   const lines = String(gitignoreText).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  const negated = lines.some((l) => l === '!.env');
-  const covered = lines.some((l) => ['.env', '.env*', '*.env', '.env.*', '**/.env'].includes(l));
+  const negated = lines.some((l) => l === '!.env' || l === '!/.env');
+  const covered = lines.some((l) => ['.env', '.env*', '*.env', '.env.*', '**/.env',
+    '/.env', '/.env*', '**/.env*', '/*.env'].includes(l));
   const exampleAllowed = lines.some((l) => l === '!.env.example' || l === '!.env.sample');
   if (!covered || negated) {
     return { covered: false, reason: '.gitignore does not ignore .env; add ".env" (and keep "!.env.example" so the template stays tracked).' };
