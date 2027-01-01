@@ -147,3 +147,9 @@ test('a clean env passes with no issues', () => {
   assert.equal(r.ok, true);
   assert.equal(r.issues.length, 0);
 });
+
+test('quoted values may carry a trailing comment; empty values stay empty', () => {
+  const { entries, issues } = parseEnv('NAME="abc" # greeting\nEMPTY= # not set yet\nexport\tPORT=3000\n');
+  assert.deepEqual(entries.map((e) => [e.key, e.value]), [['NAME', 'abc'], ['EMPTY', ''], ['PORT', '3000']]);
+  assert.equal(issues.length, 0);
+});

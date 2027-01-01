@@ -9,7 +9,11 @@ const PLACEHOLDERS = new Set([
 ]);
 
 function unquote(raw) {
-  const v = raw.trim();
+  let v = raw.trim();
+  // A quoted value may be followed by a comment: NAME="abc" # greeting
+  const quoted = v.match(/^("[^"]*"|'[^']*')\s*(?:#.*)?$/);
+  if (quoted) v = quoted[1];
+  if (v.startsWith('#')) return ''; // KEY= # comment means an empty value
   if (v.length >= 2 && v[0] === '"' && v[v.length - 1] === '"') {
     return v.slice(1, -1).replace(/\\n/g, '\n').replace(/\\r/g, '\r')
       .replace(/\\t/g, '\t').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
@@ -31,7 +35,7 @@ function parseEnv(text) {
     let line = lines[i].trim();
     if (!line) { pendingComment = []; continue; }
     if (line.startsWith('#')) { pendingComment.push(line.replace(/^#\s?/, '')); continue; }
-    if (line.startsWith('export ')) line = line.slice(7).trim();
+    if (/^export\s+/.test(line)) line = line.replace(/^export\s+/, '');
     const eq = line.indexOf('=');
     if (eq < 0) {
       issues.push({ severity: 'error', code: 'no-equals', line: lineNo, message: `Line ${lineNo} has no "=" and is not a comment.` });
@@ -41,7 +45,7 @@ function parseEnv(text) {
     const key = line.slice(0, eq).trim();
     let rawValue = line.slice(eq + 1);
     // Multi-line double-quoted value.
-    if (rawValue.trim().startsWith('"') && !(rawValue.trim().length >= 2 && rawValue.trim().endsWith('"'))) {
+    if (rawValue.trim().startsWith('"') && !/^"([^"\\]|\\.)*"/.test(rawValue.trim())) {
       const parts = [rawValue];
       while (i + 1 < lines.length) {
         i++;
