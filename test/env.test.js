@@ -160,3 +160,10 @@ test('gitignore check accepts root-anchored env patterns', () => {
   assert.equal(gitignoreCoversEnv('.env.local\n').covered, false);
   assert.equal(gitignoreCoversEnv('/.env\n!/.env\n').covered, false);
 });
+
+test('a misspelled schema type warns instead of passing silently', () => {
+  const r = validate('PORT=abc\n', { schema: { PORT: { type: 'prot' } } });
+  assert.ok(r.issues.some((i) => i.code === 'unknown-type' && /prot/.test(i.message)));
+  const ok = validate('PORT=3000\n', { schema: { PORT: { type: 'port' } } });
+  assert.equal(ok.issues.length, 0);
+});

@@ -212,7 +212,12 @@ function validate(envText, options = {}) {
     }
   }
 
+  const knownTypes = ['string', 'boolean', 'port', 'integer', 'number', 'url', 'email', 'json', 'enum', 'path'];
   for (const [key, spec] of specs) {
+    if (spec.type && !knownTypes.includes(spec.type)) {
+      issues.push({ severity: 'warning', code: 'unknown-type', key,
+        message: `${key} declares unknown type "${spec.type}"; it will not be type-checked. Known types: ${knownTypes.join(', ')}.` });
+    }
     const entry = byKey.get(key);
     if (!entry) {
       if (spec.required !== false) {
